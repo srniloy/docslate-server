@@ -1,0 +1,388 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+enum AppointmentKind {
+  IN_PERSON
+  TELEMEDICINE
+}
+
+enum AppointmentStatus {
+  CANCELLED
+  COMPLETED
+  CONFIRMED
+  IN_PROGRESS
+  PENDING
+}
+
+type AppointmentType {
+  appointmentType: AppointmentKind!
+  consultationNotes: String
+  createdAt: DateTime!
+  doctorId: ID!
+  doctorName: String
+  doctorSpecialty: String
+  endTime: String!
+  id: ID!
+  intakeFormId: ID
+  meetingRoomUrl: String
+  patientId: ID!
+  patientName: String
+  scheduledDate: String!
+  startTime: String!
+  status: AppointmentStatus!
+  updatedAt: DateTime!
+}
+
+type AuthResponse {
+  accessToken: String!
+  refreshToken: String!
+  user: UserType!
+}
+
+type AvailabilityType {
+  createdAt: DateTime!
+  dayOfWeek: DayOfWeek!
+  doctorId: ID!
+  endTime: String!
+  id: ID!
+  isActive: Boolean!
+  slotDuration: Float!
+  startTime: String!
+  updatedAt: DateTime!
+}
+
+input BookAppointmentInput {
+  appointmentType: AppointmentKind!
+  availabilityId: ID!
+  doctorId: ID!
+  intakeFormId: ID
+  scheduledDate: String!
+  startTime: String!
+}
+
+input ChangePasswordInput {
+  currentPassword: String!
+  newPassword: String!
+}
+
+input CreateAvailabilityInput {
+  dayOfWeek: String!
+  endTime: String!
+  slotDuration: Int
+  startTime: String!
+}
+
+input CreateDoctorProfileInput {
+  bio: String
+  consultationFee: Float!
+  licenseNumber: String
+  location: String
+  qualifications: String!
+  specialty: String!
+  yearsExperience: Float
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+enum DayOfWeek {
+  FRIDAY
+  MONDAY
+  SATURDAY
+  SUNDAY
+  THURSDAY
+  TUESDAY
+  WEDNESDAY
+}
+
+type DoctorEarningsType {
+  breakdown: [EarningsBreakdown!]!
+  thisMonthEarnings: Float!
+  totalEarnings: Float!
+}
+
+type DoctorProfileType {
+  availabilities: [AvailabilityType!]
+  averageRating: Float!
+  bio: String
+  consultationFee: Float
+  createdAt: DateTime!
+  id: ID!
+  isVerified: Boolean!
+  licenseNumber: String
+  location: String
+  qualifications: String
+  reviews: [ReviewType!]
+  specialty: String
+  totalReviews: Float!
+  updatedAt: DateTime!
+  userId: ID!
+  verifiedAt: DateTime
+  yearsExperience: Float
+}
+
+input DoctorSearchFiltersInput {
+  availableOnDay: String
+  location: String
+  maxFee: Float
+  minRating: Float
+  name: String
+  specialty: String
+}
+
+type DoctorStatsType {
+  cancelledCount: Int!
+  completedCount: Int!
+  confirmedCount: Int!
+  pendingCount: Int!
+  thisWeekCount: Int!
+  todayCount: Int!
+  totalAppointments: Int!
+  totalUniquePatients: Int!
+}
+
+type DoctorWithUserType {
+  availabilities: [AvailabilityType!]
+  averageRating: Float!
+  bio: String
+  consultationFee: Float
+  createdAt: DateTime!
+  email: String!
+  id: ID!
+  isActive: Boolean!
+  isVerified: Boolean!
+  licenseNumber: String
+  location: String
+  name: String!
+  qualifications: String
+  reviews: [ReviewType!]
+  specialty: String
+  totalReviews: Float!
+  updatedAt: DateTime!
+  userId: ID!
+  verifiedAt: DateTime
+  yearsExperience: Float
+}
+
+type EarningsBreakdown {
+  amount: Float!
+  appointmentId: String!
+  patientName: String!
+  scheduledDate: String!
+  status: String!
+}
+
+type IntakeFormResultType {
+  aiSummary: String!
+  createdAt: DateTime
+  disclaimer: String!
+  id: ID
+  recommendedNextSteps: [String!]!
+  urgencyLevel: UrgencyLevel!
+}
+
+type IntakeFormType {
+  aiSummary: String
+  appointmentId: ID!
+  createdAt: DateTime!
+  disclaimer: String
+  doctorId: ID!
+  duration: String
+  id: ID!
+  patientId: ID!
+  relevantHistory: String
+  severity: String
+  symptoms: String!
+  updatedAt: DateTime!
+  urgencyLevel: UrgencyLevel
+}
+
+input LoginInput {
+  email: String!
+  password: String!
+}
+
+type MessageThreadType {
+  appointmentDate: String!
+  appointmentId: ID!
+  lastMessageAt: DateTime
+  lastMessageContent: String
+  otherParticipantId: String!
+  otherParticipantName: String!
+  otherParticipantRole: ID!
+  status: String!
+}
+
+type MessageType {
+  appointmentId: ID!
+  appointmentStatus: String
+  attachmentUrl: String
+  content: String!
+  createdAt: DateTime!
+  id: ID!
+  readAt: DateTime
+  receiverId: ID!
+  receiverName: String!
+  senderId: ID!
+  senderName: String!
+  updatedAt: DateTime!
+}
+
+type Mutation {
+  acceptAppointment(id: ID!): AppointmentType!
+  addAvailability(input: CreateAvailabilityInput!): AvailabilityType!
+  addReview(comment: String, doctorId: ID!, rating: String!): ReviewType!
+  bookAppointment(input: BookAppointmentInput!): AppointmentType!
+  cancelAppointment(id: ID!): AppointmentType!
+  changePassword(input: ChangePasswordInput!): Boolean!
+  createDoctorProfile(input: CreateDoctorProfileInput!): DoctorProfileType!
+  declineAppointment(id: ID!, reason: String): AppointmentType!
+  deleteAccount: Boolean!
+  deleteAvailability(availabilityId: ID!): Boolean!
+  forgotPassword(email: String!): Boolean!
+  login(input: LoginInput!): AuthResponse!
+  logout: Boolean!
+  markAllNotificationsAsRead: Boolean!
+  markMessageRead(messageId: ID!): MessageType!
+  markNotificationAsRead(id: ID!): NotificationType!
+  refreshToken(refreshToken: String!): TokenResponse!
+  register(input: RegisterInput!): UserType!
+  rejectDoctorApplication(doctorId: ID!, reason: String!): Boolean!
+  rescheduleAppointment(availabilityId: ID!, id: ID!, scheduledDate: String!): AppointmentType!
+  resetPassword(newPassword: String!, token: String!): Boolean!
+  sendMessage(input: SendMessageInput!): MessageType!
+  submitIntakeForm(input: SubmitIntakeFormInput!): IntakeFormResultType!
+  updateAvailability(availabilityId: ID!, input: CreateAvailabilityInput!): AvailabilityType!
+  updateConsultationNotes(id: ID!, notes: String!): AppointmentType!
+  updateDoctorProfile(input: CreateDoctorProfileInput!): DoctorProfileType!
+  updateNotificationPreferences(email: Boolean, push: Boolean, sms: Boolean): NotificationPreferenceType!
+  updateProfile(input: UpdateProfileInput!): UserType!
+  uploadMessageAttachment(buffer: String!, filename: String!): String!
+  verifyDoctor(doctorId: ID!): DoctorProfileType!
+  verifyEmail(token: String!): Boolean!
+}
+
+type NotificationPreferenceType {
+  email: Boolean!
+  push: Boolean!
+  sms: Boolean!
+}
+
+type NotificationType {
+  body: String!
+  createdAt: DateTime!
+  id: ID!
+  isRead: Boolean!
+  relatedEntityId: ID
+  title: String!
+  type: String!
+  userId: ID!
+}
+
+type Query {
+  appointment(id: ID!): AppointmentType!
+  doctorEarnings: DoctorEarningsType!
+  doctorStats: DoctorStatsType!
+  getBookedSlots(doctorId: ID!, endDate: String!, startDate: String!): [String!]!
+  getDoctor(userId: ID!): DoctorWithUserType!
+  getDoctorAvailabilities(doctorId: ID!): [AvailabilityType!]!
+  getDoctorProfile(userId: ID!): DoctorProfileType!
+  getDoctorReviews(doctorId: ID!): [ReviewType!]!
+  getIntakeForm(appointmentId: ID!): IntakeFormType!
+  hasCompletedAppointmentWithDoctor(doctorId: ID!): Boolean!
+  health: String!
+  me: UserType!
+  messageThread(appointmentId: ID!): [MessageType!]!
+  myAppointments: [AppointmentType!]!
+  myIntakeForms: [IntakeFormType!]!
+  myMessageThreads: [MessageThreadType!]!
+  myNotificationPreferences: NotificationPreferenceType!
+  myNotifications(limit: Int = 20): [NotificationType!]!
+  patientAppointmentHistory(patientId: ID!): [AppointmentType!]!
+  searchDoctors(filters: DoctorSearchFiltersInput): [DoctorWithUserType!]!
+  threadReceiverId(appointmentId: ID!): String
+  unreadNotificationsCount: Int!
+}
+
+enum RatingValue {
+  FIVE
+  FOUR
+  ONE
+  THREE
+  TWO
+}
+
+input RegisterInput {
+  email: String!
+  name: String!
+  password: String!
+  role: Role = PATIENT
+}
+
+type ReviewType {
+  comment: String
+  createdAt: DateTime!
+  doctorId: ID!
+  id: ID!
+  patientId: ID!
+  patientName: String
+  rating: RatingValue!
+  updatedAt: DateTime!
+}
+
+enum Role {
+  ADMIN
+  DOCTOR
+  PATIENT
+}
+
+input SendMessageInput {
+  appointmentId: ID!
+  attachmentUrl: String
+  content: String!
+  receiverId: ID!
+}
+
+input SubmitIntakeFormInput {
+  appointmentId: String
+  doctorId: String
+  duration: String!
+  medicalHistory: [String!]
+  medicalHistoryText: String
+  severity: Int!
+  symptoms: [String!]!
+  symptomsText: String
+}
+
+type Subscription {
+  onNotification: NotificationType!
+}
+
+type TokenResponse {
+  accessToken: String!
+  refreshToken: String!
+}
+
+input UpdateProfileInput {
+  name: String!
+}
+
+enum UrgencyLevel {
+  EMERGENCY
+  HIGH
+  LOW
+  MODERATE
+}
+
+type UserType {
+  createdAt: DateTime!
+  email: String!
+  id: ID!
+  isActive: Boolean!
+  isVerified: Boolean!
+  name: String!
+  role: Role!
+}
