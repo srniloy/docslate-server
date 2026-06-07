@@ -14,6 +14,7 @@ import { DoctorsModule } from './doctors/doctors.module';
 import { IntakeModule } from './intake/intake.module';
 import { AppointmentsModule } from './appointments/appointments.module';
 import { MessagesModule } from './messages/messages.module';
+import { TelemedicineModule } from './telemedicine/telemedicine.module';
 
 @Module({
   imports: [
@@ -31,9 +32,7 @@ import { MessagesModule } from './messages/messages.module';
         },
       },
       context: (ctx: any) => {
-        // HTTP queries/mutations: ctx = { req, res }
         if (ctx.req) return { req: ctx.req, res: ctx.res };
-        // Subscriptions (graphql-ws): ctx = { connectionParams, ... }
         return ctx;
       },
     }),
@@ -47,6 +46,7 @@ import { MessagesModule } from './messages/messages.module';
     IntakeModule,
     AppointmentsModule,
     MessagesModule,
+    TelemedicineModule,
   ],
 })
 export class AppModule {}

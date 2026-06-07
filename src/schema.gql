@@ -25,6 +25,7 @@ type AppointmentType {
   endTime: String!
   id: ID!
   intakeFormId: ID
+  meetingRoomToken: String
   meetingRoomUrl: String
   patientId: ID!
   patientName: String
@@ -243,6 +244,7 @@ type Mutation {
   deleteAccount: Boolean!
   deleteAvailability(availabilityId: ID!): Boolean!
   forgotPassword(email: String!): Boolean!
+  joinVideoSession(appointmentId: ID!): VideoSessionType!
   login(input: LoginInput!): AuthResponse!
   logout: Boolean!
   markAllNotificationsAsRead: Boolean!
@@ -280,6 +282,19 @@ type NotificationType {
   title: String!
   type: String!
   userId: ID!
+}
+
+type ParticipantEvent {
+  appointmentId: ID!
+  event: ParticipantEventKind!
+  role: String!
+  userId: ID!
+  userName: String!
+}
+
+enum ParticipantEventKind {
+  JOINED
+  LEFT
 }
 
 type Query {
@@ -359,6 +374,7 @@ input SubmitIntakeFormInput {
 
 type Subscription {
   onNotification: NotificationType!
+  onParticipantJoined(appointmentId: ID!): ParticipantEvent!
 }
 
 type TokenResponse {
@@ -385,4 +401,10 @@ type UserType {
   isVerified: Boolean!
   name: String!
   role: Role!
+}
+
+type VideoSessionType {
+  domain: String!
+  meetingRoomUrl: String!
+  roomName: String!
 }

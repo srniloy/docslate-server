@@ -202,13 +202,17 @@
 
 ## PHASE 9 — Telemedicine (FR-09)
 
-### Step 16: Video Consultation Sessions (FR-09.1 – FR-09.5)
-- Add `meetingRoomUrl` and `meetingRoomToken` fields to `Appointment`
-- Integrate Daily.co (or Twilio Video) SDK to generate a room 5 minutes before appointment start (FR-09.2)
-- Cron job: every minute, find TELEMEDICINE appointments starting in ≤ 5 minutes without a room → generate and save room URL
-- Mutation: `joinVideoSession(appointmentId: ID!): VideoSessionToken` — returns participant token; validate consent (FR-09.5)
-- Subscription: `onParticipantJoined(appointmentId: ID!): ParticipantEvent` — notify both parties (FR-09.3)
-- Do not implement recording; ensure room settings have recording disabled by default (FR-09.5)
+### Step 16: Video Consultation Sessions (FR-09.1 – FR-09.5) ✅ COMPLETE
+- Added `meetingRoomUrl` and `meetingRoomToken` fields to `Appointment` model
+- Integrated **Jitsi Meet** (`meet.jit.si`) — rooms auto-created on first join via `DocSlate-{appointmentId}` naming convention
+- Telemedicine module (`docslate-server/src/telemedicine/`) with:
+  - `TelemedicineService` — room URL generation, join validation, participant event publishing
+  - `TelemedicineResolver` — `joinVideoSession` mutation, `onParticipantJoined` subscription
+  - `TelemedicineCronService` — cron job every minute generates room URLs for TELEMEDICINE appointments starting in ≤ 5 minutes (FR-09.2)
+- Mutation: `joinVideoSession(appointmentId: ID!): VideoSessionType` — validates user is participant, generates room URL on first join, marks appointment IN_PROGRESS, publishes participant-joined event (FR-09.5)
+- Subscription: `onParticipantJoined(appointmentId: ID!): ParticipantEvent` — real-time participant join/leave events (FR-09.3)
+- Recording disabled by default in frontend Jitsi config — never enabled without explicit mutual consent (FR-09.5)
+- No server-side recording implementation
 
 ---
 
@@ -302,7 +306,7 @@
 | 13 | Provider Dashboard APIs | FR-06.1 – FR-06.5 | Dashboards | HIGH |
 | 14 | Notifications & Reminders | FR-07.1 – FR-07.5 | Notifications | HIGH |
 | 15 | Secure Messaging | FR-08.1 – FR-08.5 | Messaging | HIGH |
-| 16 | Video Consultations | FR-09.1 – FR-09.5 | Telemedicine | HIGH |
+| 16 | Video Consultations | FR-09.1 – FR-09.5 | Telemedicine | HIGH | ✅ |
 | 17 | Stripe Payments | FR-10.1 – FR-10.5 | Payments | HIGH |
 | 18 | Digital Prescriptions | FR-11.1 – FR-11.5 | Prescriptions | HIGH |
 | 19 | Admin Module | FR-12.1 – FR-12.4 | Admin | HIGH |

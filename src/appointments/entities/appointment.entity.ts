@@ -48,6 +48,9 @@ export class AppointmentType {
   @Field({ nullable: true })
   meetingRoomUrl?: string;
 
+  @Field({ nullable: true })
+  meetingRoomToken?: string;
+
   @Field()
   createdAt: Date;
 

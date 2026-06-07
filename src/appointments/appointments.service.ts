@@ -65,6 +65,7 @@ function toAppointmentType(raw: AppointmentWithRelations): AppointmentType {
     consultationNotes: raw.consultationNotes ?? undefined,
     intakeFormId: raw.intakeForm?.id ?? undefined,
     meetingRoomUrl: raw.meetingRoomUrl ?? undefined,
+    meetingRoomToken: raw.meetingRoomToken ?? undefined,
     createdAt: raw.createdAt,
     updatedAt: raw.updatedAt,
   };
