@@ -80,6 +80,26 @@ export class AppointmentsResolver {
   @Mutation(() => AppointmentType)
   @UseGuards(GqlAuthGuard, RolesGuard)
   @Roles(Role.DOCTOR)
+  async startAppointment(
+    @CurrentUser() user: any,
+    @Args('id', { type: () => ID }) id: string,
+  ): Promise<AppointmentType> {
+    return this.appointmentsService.startAppointment(id, user.id);
+  }
+
+  @Mutation(() => AppointmentType)
+  @UseGuards(GqlAuthGuard, RolesGuard)
+  @Roles(Role.DOCTOR)
+  async completeAppointment(
+    @CurrentUser() user: any,
+    @Args('id', { type: () => ID }) id: string,
+  ): Promise<AppointmentType> {
+    return this.appointmentsService.completeAppointment(id, user.id);
+  }
+
+  @Mutation(() => AppointmentType)
+  @UseGuards(GqlAuthGuard, RolesGuard)
+  @Roles(Role.DOCTOR)
   async declineAppointment(
     @CurrentUser() user: any,
     @Args('id', { type: () => ID }) id: string,

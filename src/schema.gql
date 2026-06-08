@@ -239,6 +239,7 @@ type Mutation {
   bookAppointment(input: BookAppointmentInput!): AppointmentType!
   cancelAppointment(id: ID!): AppointmentType!
   changePassword(input: ChangePasswordInput!): Boolean!
+  completeAppointment(id: ID!): AppointmentType!
   createDoctorProfile(input: CreateDoctorProfileInput!): DoctorProfileType!
   declineAppointment(id: ID!, reason: String): AppointmentType!
   deleteAccount: Boolean!
@@ -256,6 +257,7 @@ type Mutation {
   rescheduleAppointment(availabilityId: ID!, id: ID!, scheduledDate: String!): AppointmentType!
   resetPassword(newPassword: String!, token: String!): Boolean!
   sendMessage(input: SendMessageInput!): MessageType!
+  startAppointment(id: ID!): AppointmentType!
   submitIntakeForm(input: SubmitIntakeFormInput!): IntakeFormResultType!
   updateAvailability(availabilityId: ID!, input: CreateAvailabilityInput!): AvailabilityType!
   updateConsultationNotes(id: ID!, notes: String!): AppointmentType!

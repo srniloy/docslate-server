@@ -449,6 +449,42 @@ export class AppointmentsService {
     }));
   }
 
+  async startAppointment(id: string, doctorId: string): Promise<AppointmentType> {
+    const appointment = await this.prisma.appointment.findUnique({ where: { id } });
+    if (!appointment) throw new NotFoundException('Appointment not found');
+    if (appointment.doctorId !== doctorId) throw new ForbiddenException('Access denied');
+    if (appointment.status !== AppointmentStatus.CONFIRMED) {
+      throw new BadRequestException('Only confirmed appointments can be started');
+    }
+
+    const updated = await this.prisma.appointment.update({
+      where: { id },
+      data: { status: AppointmentStatus.IN_PROGRESS },
+      include: INCLUDE,
+    });
+
+    this.logger.log(`Appointment ${id} started by doctor ${doctorId}`);
+    return toAppointmentType(updated);
+  }
+
+  async completeAppointment(id: string, doctorId: string): Promise<AppointmentType> {
+    const appointment = await this.prisma.appointment.findUnique({ where: { id } });
+    if (!appointment) throw new NotFoundException('Appointment not found');
+    if (appointment.doctorId !== doctorId) throw new ForbiddenException('Access denied');
+    if (appointment.status !== AppointmentStatus.IN_PROGRESS) {
+      throw new BadRequestException('Only in-progress appointments can be completed');
+    }
+
+    const updated = await this.prisma.appointment.update({
+      where: { id },
+      data: { status: AppointmentStatus.COMPLETED },
+      include: INCLUDE,
+    });
+
+    this.logger.log(`Appointment ${id} completed by doctor ${doctorId}`);
+    return toAppointmentType(updated);
+  }
+
   async updateConsultationNotes(id: string, doctorId: string, notes: string): Promise<AppointmentType> {
     const appointment = await this.prisma.appointment.findUnique({ where: { id } });
     if (!appointment) throw new NotFoundException('Appointment not found');
