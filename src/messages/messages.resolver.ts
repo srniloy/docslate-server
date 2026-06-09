@@ -1,7 +1,7 @@
 import { Resolver, Query, Mutation, Args, ID } from '@nestjs/graphql';
 import { UseGuards } from '@nestjs/common';
 import { MessagesService } from './messages.service';
-import { MessageType, MessageThreadType } from './entities/message.entity';
+import { MessageType, MessageThreadType, ParticipantInfo } from './entities/message.entity';
 import { SendMessageInput } from './dto/send-message.input';
 import { GqlAuthGuard } from '../auth/guards/gql-auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
@@ -10,13 +10,22 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator';
 export class MessagesResolver {
   constructor(private messagesService: MessagesService) {}
 
-  @Query(() => String, { nullable: true })
+  @Query(() => ParticipantInfo, { nullable: true })
   @UseGuards(GqlAuthGuard)
-  async threadReceiverId(
+  async threadReceiver(
     @CurrentUser() user: any,
     @Args('appointmentId', { type: () => ID }) appointmentId: string,
-  ): Promise<string | null> {
-    return this.messagesService.getReceiverId(user.id, appointmentId);
+  ): Promise<ParticipantInfo | null> {
+    return this.messagesService.getReceiverInfo(user.id, appointmentId);
+  }
+
+  @Query(() => ID)
+  @UseGuards(GqlAuthGuard)
+  async resolveConversation(
+    @CurrentUser() user: any,
+    @Args('appointmentId', { type: () => ID }) appointmentId: string,
+  ): Promise<string> {
+    return this.messagesService.resolveConversation(user.id, appointmentId);
   }
 
   @Query(() => [MessageType])

@@ -299,6 +299,11 @@ enum ParticipantEventKind {
   LEFT
 }
 
+type ParticipantInfo {
+  id: ID!
+  name: String!
+}
+
 type Query {
   appointment(id: ID!): AppointmentType!
   doctorEarnings: DoctorEarningsType!
@@ -319,8 +324,9 @@ type Query {
   myNotificationPreferences: NotificationPreferenceType!
   myNotifications(limit: Int = 20): [NotificationType!]!
   patientAppointmentHistory(patientId: ID!): [AppointmentType!]!
+  resolveConversation(appointmentId: ID!): ID!
   searchDoctors(filters: DoctorSearchFiltersInput): [DoctorWithUserType!]!
-  threadReceiverId(appointmentId: ID!): String
+  threadReceiver(appointmentId: ID!): ParticipantInfo
   unreadNotificationsCount: Int!
 }
 

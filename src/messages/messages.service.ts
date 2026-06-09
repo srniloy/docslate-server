@@ -110,6 +110,44 @@ export class MessagesService {
     }
   }
 
+  async resolveConversation(userId: string, appointmentId: string): Promise<string> {
+    const appointment = await this.prisma.appointment.findUnique({ where: { id: appointmentId } });
+    if (!appointment) throw new NotFoundException('Appointment not found');
+    if (appointment.patientId !== userId && appointment.doctorId !== userId) {
+      throw new ForbiddenException('Access denied');
+    }
+    const otherId = appointment.patientId === userId ? appointment.doctorId : appointment.patientId;
+
+    const latestMsg = await this.prisma.message.findFirst({
+      where: {
+        OR: [
+          { senderId: userId, receiverId: otherId },
+          { senderId: otherId, receiverId: userId },
+        ],
+      },
+      orderBy: { createdAt: 'desc' },
+      select: { appointmentId: true },
+    });
+
+    return latestMsg?.appointmentId ?? appointmentId;
+  }
+
+  async getReceiverInfo(userId: string, appointmentId: string): Promise<{ id: string; name: string } | null> {
+    try {
+      const appointment = await this.prisma.appointment.findUnique({
+        where: { id: appointmentId },
+        include: { doctor: { select: { id: true, name: true } }, patient: { select: { id: true, name: true } } },
+      });
+      if (!appointment) return null;
+      if (appointment.patientId !== userId && appointment.doctorId !== userId) return null;
+      return appointment.patientId === userId
+        ? { id: appointment.doctor.id, name: appointment.doctor.name }
+        : { id: appointment.patient.id, name: appointment.patient.name };
+    } catch {
+      return null;
+    }
+  }
+
   async myThreads(userId: string): Promise<MessageThreadType[]> {
     const appointments = await this.prisma.appointment.findMany({
       where: {

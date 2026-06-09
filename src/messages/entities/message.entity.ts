@@ -40,6 +40,15 @@ export class MessageType {
 }
 
 @ObjectType()
+export class ParticipantInfo {
+  @Field(() => ID)
+  id: string;
+
+  @Field()
+  name: string;
+}
+
+@ObjectType()
 export class MessageThreadType {
   @Field(() => ID)
   appointmentId: string;
