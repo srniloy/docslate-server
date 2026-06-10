@@ -29,6 +29,7 @@ type AppointmentType {
   meetingRoomUrl: String
   patientId: ID!
   patientName: String
+  paymentStatus: String
   scheduledDate: String!
   startTime: String!
   status: AppointmentStatus!
@@ -241,6 +242,7 @@ type Mutation {
   changePassword(input: ChangePasswordInput!): Boolean!
   completeAppointment(id: ID!): AppointmentType!
   createDoctorProfile(input: CreateDoctorProfileInput!): DoctorProfileType!
+  createPaymentIntent(appointmentId: ID!): PaymentIntentType!
   declineAppointment(id: ID!, reason: String): AppointmentType!
   deleteAccount: Boolean!
   deleteAvailability(availabilityId: ID!): Boolean!
@@ -252,6 +254,7 @@ type Mutation {
   markMessageRead(messageId: ID!): MessageType!
   markNotificationAsRead(id: ID!): NotificationType!
   refreshToken(refreshToken: String!): TokenResponse!
+  refundPayment(appointmentId: ID!): String!
   register(input: RegisterInput!): UserType!
   rejectDoctorApplication(doctorId: ID!, reason: String!): Boolean!
   rescheduleAppointment(availabilityId: ID!, id: ID!, scheduledDate: String!): AppointmentType!
@@ -304,6 +307,27 @@ type ParticipantInfo {
   name: String!
 }
 
+type PaymentHistoryType {
+  amount: Float!
+  appointmentDate: String
+  createdAt: DateTime!
+  id: ID!
+  patientName: String
+  status: PaymentStatus!
+}
+
+type PaymentIntentType {
+  clientSecret: String!
+  paymentIntentId: String!
+}
+
+enum PaymentStatus {
+  FAILED
+  PENDING
+  REFUNDED
+  SUCCEEDED
+}
+
 type Query {
   appointment(id: ID!): AppointmentType!
   doctorEarnings: DoctorEarningsType!
@@ -324,6 +348,7 @@ type Query {
   myNotificationPreferences: NotificationPreferenceType!
   myNotifications(limit: Int = 20): [NotificationType!]!
   patientAppointmentHistory(patientId: ID!): [AppointmentType!]!
+  paymentHistory: [PaymentHistoryType!]!
   resolveConversation(appointmentId: ID!): ID!
   searchDoctors(filters: DoctorSearchFiltersInput): [DoctorWithUserType!]!
   threadReceiver(appointmentId: ID!): ParticipantInfo

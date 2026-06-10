@@ -46,6 +46,9 @@ export class AppointmentType {
   intakeFormId?: string;
 
   @Field({ nullable: true })
+  paymentStatus?: string;
+
+  @Field({ nullable: true })
   meetingRoomUrl?: string;
 
   @Field({ nullable: true })

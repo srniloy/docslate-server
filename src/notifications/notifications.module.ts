@@ -16,6 +16,6 @@ import { RemindersService } from './reminders.service';
     RemindersService,
     { provide: 'PUB_SUB', useFactory: () => new PubSub() },
   ],
-  exports: [EmailService, 'PUB_SUB'],
+  exports: [EmailService, NotificationsService, 'PUB_SUB'],
 })
 export class NotificationsModule {}

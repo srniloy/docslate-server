@@ -9,16 +9,18 @@ import { Inject } from '@nestjs/common';
 import { PubSub } from 'graphql-subscriptions';
 import { PrismaService } from '../prisma/prisma.service';
 import { EmailService } from '../notifications/email.service';
+import { PaymentService } from '../payments/payment.service';
 import { BookAppointmentInput } from './dto/book-appointment.input';
 import { AppointmentType } from './entities/appointment.entity';
 import { DoctorStatsType, DoctorEarningsType, EarningsBreakdown } from './entities/doctor-stats.entity';
-import { AppointmentStatus, Role, Prisma } from '@prisma/client';
+import { AppointmentStatus, PaymentStatus, Role, Prisma } from '@prisma/client';
 
 type AppointmentWithRelations = Prisma.AppointmentGetPayload<{
   include: {
     doctor: { include: { doctorProfile: true } };
     patient: true;
     intakeForm: { select: { id: true } };
+    payment: { select: { status: true } };
   };
 }>;
 
@@ -64,6 +66,7 @@ function toAppointmentType(raw: AppointmentWithRelations): AppointmentType {
     status: raw.status,
     consultationNotes: raw.consultationNotes ?? undefined,
     intakeFormId: raw.intakeForm?.id ?? undefined,
+    paymentStatus: raw.payment?.status ?? undefined,
     meetingRoomUrl: raw.meetingRoomUrl ?? undefined,
     meetingRoomToken: raw.meetingRoomToken ?? undefined,
     createdAt: raw.createdAt,
@@ -75,6 +78,7 @@ const INCLUDE = {
   doctor: { include: { doctorProfile: true } },
   patient: true,
   intakeForm: { select: { id: true } },
+  payment: { select: { status: true } },
 } satisfies Prisma.AppointmentInclude;
 
 @Injectable()
@@ -84,6 +88,7 @@ export class AppointmentsService {
   constructor(
     private prisma: PrismaService,
     private emailService: EmailService,
+    private paymentService: PaymentService,
     @Inject('PUB_SUB') private pubSub: PubSub,
   ) {}
 
@@ -235,6 +240,7 @@ export class AppointmentsService {
     const notifyId = isPatient ? appointment.doctorId : appointment.patientId;
     const notifyUser = isPatient ? updated.doctor : updated.patient;
     await Promise.all([
+      this.paymentService.refundIfPaid(id),
       this.prisma.notification.create({
         data: {
           userId: notifyId,
@@ -310,6 +316,7 @@ export class AppointmentsService {
       : `Your appointment on ${appointment.scheduledDate} at ${appointment.startTime} was declined by the doctor.`;
 
     await Promise.all([
+      this.paymentService.refundIfPaid(id),
       this.prisma.notification.create({
         data: {
           userId: appointment.patientId,
@@ -481,6 +488,12 @@ export class AppointmentsService {
       include: INCLUDE,
     });
 
+    // Auto-succeed any pending payment so earnings reflect completed consultations
+    await this.prisma.payment.updateMany({
+      where: { appointmentId: id, status: PaymentStatus.PENDING },
+      data: { status: PaymentStatus.SUCCEEDED },
+    });
+
     this.logger.log(`Appointment ${id} completed by doctor ${doctorId}`);
     return toAppointmentType(updated);
   }
@@ -504,7 +517,7 @@ export class AppointmentsService {
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
 
     const payments = await this.prisma.payment.findMany({
-      where: { doctorId, status: 'SUCCEEDED' },
+      where: { doctorId, status: PaymentStatus.SUCCEEDED },
       include: { appointment: { select: { patient: { select: { name: true } }, scheduledDate: true } } },
       orderBy: { createdAt: 'desc' },
     });
