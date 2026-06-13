@@ -207,6 +207,20 @@ input LoginInput {
   password: String!
 }
 
+input MedicationInput {
+  dosage: String!
+  durationDays: Float!
+  frequency: String!
+  name: String!
+}
+
+type MedicationItem {
+  dosage: String!
+  durationDays: Float!
+  frequency: String!
+  name: String!
+}
+
 type MessageThreadType {
   appointmentDate: String!
   appointmentId: ID!
@@ -246,7 +260,9 @@ type Mutation {
   declineAppointment(id: ID!, reason: String): AppointmentType!
   deleteAccount: Boolean!
   deleteAvailability(availabilityId: ID!): Boolean!
+  downloadPrescription(id: ID!): String!
   forgotPassword(email: String!): Boolean!
+  issuePrescription(appointmentId: ID!, expiresAt: String, identifiedProblem: String, medications: [MedicationInput!]!, notes: String, testResults: String): PrescriptionType!
   joinVideoSession(appointmentId: ID!): VideoSessionType!
   login(input: LoginInput!): AuthResponse!
   logout: Boolean!
@@ -266,6 +282,7 @@ type Mutation {
   updateConsultationNotes(id: ID!, notes: String!): AppointmentType!
   updateDoctorProfile(input: CreateDoctorProfileInput!): DoctorProfileType!
   updateNotificationPreferences(email: Boolean, push: Boolean, sms: Boolean): NotificationPreferenceType!
+  updatePrescription(input: UpdatePrescriptionInput!): PrescriptionType!
   updateProfile(input: UpdateProfileInput!): UserType!
   uploadMessageAttachment(buffer: String!, filename: String!): String!
   verifyDoctor(doctorId: ID!): DoctorProfileType!
@@ -307,6 +324,20 @@ type ParticipantInfo {
   name: String!
 }
 
+type PatientDocumentType {
+  appointmentId: ID
+  createdAt: DateTime!
+  description: String
+  documentDate: String!
+  fileName: String!
+  fileSize: Int!
+  fileUrl: String!
+  id: ID!
+  mimeType: String!
+  originalName: String!
+  patientId: ID!
+}
+
 type PaymentHistoryType {
   amount: Float!
   appointmentDate: String
@@ -328,9 +359,28 @@ enum PaymentStatus {
   SUCCEEDED
 }
 
+type PrescriptionType {
+  appointmentId: ID!
+  createdAt: DateTime!
+  doctorId: ID!
+  doctorName: String!
+  expiresAt: DateTime
+  id: ID!
+  identifiedProblem: String
+  medications: [MedicationItem!]!
+  notes: String
+  patientId: ID!
+  patientName: String!
+  testResults: String
+  updatedAt: DateTime!
+}
+
 type Query {
   appointment(id: ID!): AppointmentType!
+  appointmentDocuments(appointmentId: ID!): [PatientDocumentType!]!
+  appointmentPrescriptions(appointmentId: ID!): [PrescriptionType!]!
   doctorEarnings: DoctorEarningsType!
+  doctorIssuedPrescriptions(activeOnly: Boolean): [PrescriptionType!]!
   doctorStats: DoctorStatsType!
   getBookedSlots(doctorId: ID!, endDate: String!, startDate: String!): [String!]!
   getDoctor(userId: ID!): DoctorWithUserType!
@@ -343,11 +393,15 @@ type Query {
   me: UserType!
   messageThread(appointmentId: ID!): [MessageType!]!
   myAppointments: [AppointmentType!]!
+  myDocuments: [PatientDocumentType!]!
   myIntakeForms: [IntakeFormType!]!
   myMessageThreads: [MessageThreadType!]!
   myNotificationPreferences: NotificationPreferenceType!
   myNotifications(limit: Int = 20): [NotificationType!]!
+  myPrescriptions(activeOnly: Boolean): [PrescriptionType!]!
   patientAppointmentHistory(patientId: ID!): [AppointmentType!]!
+  patientDocumentsByAppointment(appointmentId: ID!): [PatientDocumentType!]!
+  patientPrescriptions(activeOnly: Boolean, patientId: ID!): [PrescriptionType!]!
   paymentHistory: [PaymentHistoryType!]!
   resolveConversation(appointmentId: ID!): ID!
   searchDoctors(filters: DoctorSearchFiltersInput): [DoctorWithUserType!]!
@@ -413,6 +467,15 @@ type Subscription {
 type TokenResponse {
   accessToken: String!
   refreshToken: String!
+}
+
+input UpdatePrescriptionInput {
+  expiresAt: String
+  id: ID!
+  identifiedProblem: String
+  medications: [MedicationInput!]!
+  notes: String
+  testResults: String
 }
 
 input UpdateProfileInput {

@@ -83,6 +83,7 @@ model User {
   prescriptionsIssued  Prescription[]  @relation("DoctorPrescriptions")
   prescriptionsReceived Prescription[] @relation("PatientPrescriptions")
   payments             Payment[]
+  patientDocuments     PatientDocument[]
 }
 
 model RefreshToken {
@@ -164,6 +165,7 @@ model Appointment {
   payment           Payment?
   messages          Message[]
   prescriptions     Prescription[]
+  patientDocuments  PatientDocument[]
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
 
@@ -235,22 +237,43 @@ model NotificationPreference {
 }
 
 model Prescription {
-  id            String      @id @default(uuid())
-  appointmentId String
-  appointment   Appointment @relation(fields: [appointmentId], references: [id])
-  doctorId      String
-  doctor        User        @relation("DoctorPrescriptions", fields: [doctorId], references: [id])
-  patientId     String
-  patient       User        @relation("PatientPrescriptions", fields: [patientId], references: [id])
-  medications   Json
-  notes         String?
-  expiresAt     DateTime?
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
+  id                String      @id @default(uuid())
+  appointmentId     String
+  appointment       Appointment @relation(fields: [appointmentId], references: [id])
+  doctorId          String
+  doctor            User        @relation("DoctorPrescriptions", fields: [doctorId], references: [id])
+  patientId         String
+  patient           User        @relation("PatientPrescriptions", fields: [patientId], references: [id])
+  medications       Json
+  notes             String?
+  testResults       String?
+  identifiedProblem String?
+  expiresAt         DateTime?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
 
   @@index([patientId])
   @@index([doctorId])
   @@index([appointmentId])
+}
+
+model PatientDocument {
+  id            String      @id @default(uuid())
+  patientId     String
+  patient       User        @relation(fields: [patientId], references: [id])
+  appointmentId String?
+  appointment   Appointment? @relation(fields: [appointmentId], references: [id])
+  fileName      String
+  originalName  String
+  mimeType      String
+  fileSize      Int
+  documentDate  String      // date label e.g. "2024-05-23"
+  description   String?
+  createdAt     DateTime    @default(now())
+
+  @@index([patientId])
+  @@index([appointmentId])
+  @@index([documentDate])
 }
 
 model Payment {
