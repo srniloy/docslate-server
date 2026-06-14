@@ -262,7 +262,7 @@ type Mutation {
   deleteAvailability(availabilityId: ID!): Boolean!
   downloadPrescription(id: ID!): String!
   forgotPassword(email: String!): Boolean!
-  issuePrescription(appointmentId: ID!, expiresAt: String, identifiedProblem: String, medications: [MedicationInput!]!, notes: String, testResults: String): PrescriptionType!
+  issuePrescription(appointmentId: ID!, diagnosis: String, expiresAt: String, followUpDate: String, followUpInstructions: String, identifiedProblem: String, medications: [MedicationInput!]!, notes: String, referral: String, testResults: String): PrescriptionType!
   joinVideoSession(appointmentId: ID!): VideoSessionType!
   login(input: LoginInput!): AuthResponse!
   logout: Boolean!
@@ -282,7 +282,7 @@ type Mutation {
   updateConsultationNotes(id: ID!, notes: String!): AppointmentType!
   updateDoctorProfile(input: CreateDoctorProfileInput!): DoctorProfileType!
   updateNotificationPreferences(email: Boolean, push: Boolean, sms: Boolean): NotificationPreferenceType!
-  updatePrescription(input: UpdatePrescriptionInput!): PrescriptionType!
+  updatePrescription(diagnosis: String, expiresAt: String, followUpDate: String, followUpInstructions: String, id: ID!, identifiedProblem: String, medications: [MedicationInput!]!, notes: String, referral: String, testResults: String): PrescriptionType!
   updateProfile(input: UpdateProfileInput!): UserType!
   uploadMessageAttachment(buffer: String!, filename: String!): String!
   verifyDoctor(doctorId: ID!): DoctorProfileType!
@@ -362,15 +362,19 @@ enum PaymentStatus {
 type PrescriptionType {
   appointmentId: ID!
   createdAt: DateTime!
+  diagnosis: String
   doctorId: ID!
   doctorName: String!
   expiresAt: DateTime
+  followUpDate: DateTime
+  followUpInstructions: String
   id: ID!
   identifiedProblem: String
   medications: [MedicationItem!]!
   notes: String
   patientId: ID!
   patientName: String!
+  referral: String
   testResults: String
   updatedAt: DateTime!
 }
@@ -381,6 +385,7 @@ type Query {
   appointmentPrescriptions(appointmentId: ID!): [PrescriptionType!]!
   doctorEarnings: DoctorEarningsType!
   doctorIssuedPrescriptions(activeOnly: Boolean): [PrescriptionType!]!
+  doctorPatientPrescriptions(doctorId: ID!, patientId: ID!): [PrescriptionType!]!
   doctorStats: DoctorStatsType!
   getBookedSlots(doctorId: ID!, endDate: String!, startDate: String!): [String!]!
   getDoctor(userId: ID!): DoctorWithUserType!
@@ -467,15 +472,6 @@ type Subscription {
 type TokenResponse {
   accessToken: String!
   refreshToken: String!
-}
-
-input UpdatePrescriptionInput {
-  expiresAt: String
-  id: ID!
-  identifiedProblem: String
-  medications: [MedicationInput!]!
-  notes: String
-  testResults: String
 }
 
 input UpdateProfileInput {

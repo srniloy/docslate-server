@@ -20,6 +20,10 @@ function toPrescriptionType(raw: PrescriptionWithRelations): PrescriptionType {
     notes: raw.notes ?? undefined,
     testResults: raw.testResults ?? undefined,
     identifiedProblem: raw.identifiedProblem ?? undefined,
+    diagnosis: raw.diagnosis ?? undefined,
+    followUpDate: raw.followUpDate ?? undefined,
+    referral: raw.referral ?? undefined,
+    followUpInstructions: raw.followUpInstructions ?? undefined,
     expiresAt: raw.expiresAt ?? undefined,
     createdAt: raw.createdAt,
     updatedAt: raw.updatedAt,
@@ -43,6 +47,19 @@ export class PrescriptionsService {
       throw new BadRequestException('Can only issue prescription for in-progress or completed appointments');
     }
 
+    // Auto-expire any existing active prescriptions for this patient+doctor pair
+    const now = new Date();
+    await this.prisma.prescription.updateMany({
+      where: {
+        doctorId,
+        patientId: appointment.patientId,
+        AND: [
+          { OR: [{ expiresAt: null }, { expiresAt: { gte: now } }] },
+        ],
+      },
+      data: { expiresAt: now },
+    });
+
     const prescription = await this.prisma.prescription.create({
       data: {
         appointmentId: input.appointmentId,
@@ -52,6 +69,10 @@ export class PrescriptionsService {
         notes: input.notes,
         testResults: input.testResults,
         identifiedProblem: input.identifiedProblem,
+        diagnosis: input.diagnosis,
+        followUpDate: input.followUpDate ? new Date(input.followUpDate) : undefined,
+        referral: input.referral,
+        followUpInstructions: input.followUpInstructions,
         expiresAt: input.expiresAt ? new Date(input.expiresAt) : undefined,
       },
       include: { doctor: { select: { name: true } }, patient: { select: { name: true } } },
@@ -87,6 +108,11 @@ export class PrescriptionsService {
     if (!existing) throw new NotFoundException('Prescription not found');
     if (existing.doctorId !== doctorId) throw new ForbiddenException('Access denied');
 
+    const now = new Date();
+    if (existing.expiresAt && existing.expiresAt <= now) {
+      throw new BadRequestException('Cannot edit an expired prescription');
+    }
+
     const appointment = await this.prisma.appointment.findUnique({
       where: { id: existing.appointmentId },
       select: { status: true },
@@ -102,6 +128,10 @@ export class PrescriptionsService {
         notes: input.notes,
         testResults: input.testResults,
         identifiedProblem: input.identifiedProblem,
+        diagnosis: input.diagnosis,
+        followUpDate: input.followUpDate ? new Date(input.followUpDate) : undefined,
+        referral: input.referral,
+        followUpInstructions: input.followUpInstructions,
         expiresAt: input.expiresAt ? new Date(input.expiresAt) : undefined,
       },
       include: { doctor: { select: { name: true } }, patient: { select: { name: true } } },
@@ -146,6 +176,15 @@ export class PrescriptionsService {
       orderBy: { createdAt: 'desc' },
     });
 
+    return prescriptions.map(toPrescriptionType);
+  }
+
+  async doctorPatientPrescriptions(doctorId: string, patientId: string): Promise<PrescriptionType[]> {
+    const prescriptions = await this.prisma.prescription.findMany({
+      where: { doctorId, patientId },
+      include: { doctor: { select: { name: true } }, patient: { select: { name: true } } },
+      orderBy: { createdAt: 'desc' },
+    });
     return prescriptions.map(toPrescriptionType);
   }
 

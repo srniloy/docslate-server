@@ -48,6 +48,18 @@ export class PrescriptionType {
   identifiedProblem?: string;
 
   @Field({ nullable: true })
+  diagnosis?: string;
+
+  @Field({ nullable: true })
+  followUpDate?: Date;
+
+  @Field({ nullable: true })
+  referral?: string;
+
+  @Field({ nullable: true })
+  followUpInstructions?: string;
+
+  @Field({ nullable: true })
   expiresAt?: Date;
 
   @Field()

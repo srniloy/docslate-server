@@ -246,10 +246,14 @@ model Prescription {
   patient           User        @relation("PatientPrescriptions", fields: [patientId], references: [id])
   medications       Json
   notes             String?
-  testResults       String?
-  identifiedProblem String?
-  expiresAt         DateTime?
-  createdAt         DateTime    @default(now())
+  testResults         String?
+  identifiedProblem   String?
+  diagnosis           String?
+  followUpDate        DateTime?
+  referral            String?
+  followUpInstructions String?
+  expiresAt           DateTime?
+  createdAt           DateTime    @default(now())
   updatedAt         DateTime    @updatedAt
 
   @@index([patientId])

@@ -23,9 +23,13 @@ export class PrescriptionsResolver {
     @Args('notes', { type: () => String, nullable: true }) notes?: string,
     @Args('testResults', { type: () => String, nullable: true }) testResults?: string,
     @Args('identifiedProblem', { type: () => String, nullable: true }) identifiedProblem?: string,
+    @Args('diagnosis', { type: () => String, nullable: true }) diagnosis?: string,
+    @Args('followUpDate', { type: () => String, nullable: true }) followUpDate?: string,
+    @Args('referral', { type: () => String, nullable: true }) referral?: string,
+    @Args('followUpInstructions', { type: () => String, nullable: true }) followUpInstructions?: string,
     @Args('expiresAt', { type: () => String, nullable: true }) expiresAt?: string,
   ): Promise<PrescriptionType> {
-    const input: IssuePrescriptionInput = { appointmentId, medications, notes, testResults, identifiedProblem, expiresAt };
+    const input: IssuePrescriptionInput = { appointmentId, medications, notes, testResults, identifiedProblem, diagnosis, followUpDate, referral, followUpInstructions, expiresAt };
     return this.prescriptionsService.issuePrescription(user.id, input);
   }
 
@@ -54,8 +58,18 @@ export class PrescriptionsResolver {
   @Roles(Role.DOCTOR)
   async updatePrescription(
     @CurrentUser() user: any,
-    @Args('input') input: UpdatePrescriptionInput,
+    @Args('id', { type: () => ID }) id: string,
+    @Args('medications', { type: () => [MedicationInput] }) medications: MedicationInput[],
+    @Args('notes', { type: () => String, nullable: true }) notes?: string,
+    @Args('testResults', { type: () => String, nullable: true }) testResults?: string,
+    @Args('identifiedProblem', { type: () => String, nullable: true }) identifiedProblem?: string,
+    @Args('diagnosis', { type: () => String, nullable: true }) diagnosis?: string,
+    @Args('followUpDate', { type: () => String, nullable: true }) followUpDate?: string,
+    @Args('referral', { type: () => String, nullable: true }) referral?: string,
+    @Args('followUpInstructions', { type: () => String, nullable: true }) followUpInstructions?: string,
+    @Args('expiresAt', { type: () => String, nullable: true }) expiresAt?: string,
   ): Promise<PrescriptionType> {
+    const input: UpdatePrescriptionInput = { id, medications, notes, testResults, identifiedProblem, diagnosis, followUpDate, referral, followUpInstructions, expiresAt };
     return this.prescriptionsService.updatePrescription(user.id, input);
   }
 
@@ -76,6 +90,15 @@ export class PrescriptionsResolver {
     @Args('appointmentId', { type: () => ID }) appointmentId: string,
   ): Promise<PrescriptionType[]> {
     return this.prescriptionsService.appointmentPrescriptions(appointmentId, user.id);
+  }
+
+  @Query(() => [PrescriptionType])
+  @UseGuards(GqlAuthGuard)
+  async doctorPatientPrescriptions(
+    @Args('doctorId', { type: () => ID }) doctorId: string,
+    @Args('patientId', { type: () => ID }) patientId: string,
+  ): Promise<PrescriptionType[]> {
+    return this.prescriptionsService.doctorPatientPrescriptions(doctorId, patientId);
   }
 
   @Mutation(() => String)

@@ -33,6 +33,18 @@ export class IssuePrescriptionInput {
   identifiedProblem?: string;
 
   @Field({ nullable: true })
+  diagnosis?: string;
+
+  @Field({ nullable: true })
+  followUpDate?: string;
+
+  @Field({ nullable: true })
+  referral?: string;
+
+  @Field({ nullable: true })
+  followUpInstructions?: string;
+
+  @Field({ nullable: true })
   expiresAt?: string;
 }
 
@@ -52,6 +64,18 @@ export class UpdatePrescriptionInput {
 
   @Field({ nullable: true })
   identifiedProblem?: string;
+
+  @Field({ nullable: true })
+  diagnosis?: string;
+
+  @Field({ nullable: true })
+  followUpDate?: string;
+
+  @Field({ nullable: true })
+  referral?: string;
+
+  @Field({ nullable: true })
+  followUpInstructions?: string;
 
   @Field({ nullable: true })
   expiresAt?: string;
