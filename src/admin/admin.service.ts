@@ -79,15 +79,14 @@ export class AdminService {
     page = 1,
     limit = 10,
   ): Promise<DoctorApplicationsResponse> {
-    const isPending = status?.toUpperCase() !== 'APPROVED' && status?.toUpperCase() !== 'REJECTED';
-
     const where: any = {};
-    if (status?.toUpperCase() === 'APPROVED') {
-      where.isVerified = true;
-    } else if (status?.toUpperCase() === 'REJECTED') {
-      where.isVerified = false;
+    const statusUpper = status?.toUpperCase();
+    if (statusUpper === 'APPROVED') {
+      where.applicationStatus = 'APPROVED';
+    } else if (statusUpper === 'REJECTED') {
+      where.applicationStatus = 'REJECTED';
     } else {
-      where.isVerified = false;
+      where.applicationStatus = 'PENDING';
     }
 
     const [profiles, totalCount] = await Promise.all([
@@ -109,7 +108,7 @@ export class AdminService {
       specialty: p.specialty ?? undefined,
       licenseNumber: p.licenseNumber ?? undefined,
       qualifications: p.qualifications ?? undefined,
-      status: p.isVerified ? 'APPROVED' : 'PENDING',
+      status: p.applicationStatus,
       rejectionReason: undefined,
       createdAt: p.createdAt,
     }));
@@ -135,7 +134,7 @@ export class AdminService {
     if (action === 'APPROVE') {
       await this.prisma.doctorProfile.update({
         where: { id: applicationId },
-        data: { isVerified: true, verifiedAt: new Date() },
+        data: { isVerified: true, verifiedAt: new Date(), applicationStatus: 'APPROVED' },
       });
 
       await this.notificationsService.createAndPublish({
@@ -151,6 +150,11 @@ export class AdminService {
 
     if (action === 'REJECT') {
       if (!rejectionReason) throw new BadRequestException('Rejection reason is required');
+
+      await this.prisma.doctorProfile.update({
+        where: { id: applicationId },
+        data: { applicationStatus: 'REJECTED' },
+      });
 
       await this.notificationsService.createAndPublish({
         userId: profile.userId,

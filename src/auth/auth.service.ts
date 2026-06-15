@@ -48,9 +48,11 @@ export class AuthService {
       role: input.role ?? Role.PATIENT,
     });
 
-    // Auto-create an empty pending doctor profile for DOCTOR role (FR-01.6)
+    // Create empty doctor profile for DOCTOR role
     if (user.role === Role.DOCTOR) {
-      await this.prisma.doctorProfile.create({ data: { userId: user.id } });
+      await this.prisma.doctorProfile.create({
+        data: { userId: user.id },
+      });
     }
 
     const token = uuidv4();
@@ -103,7 +105,16 @@ export class AuthService {
     await this.storeRefreshToken(user.id, tokens.refreshToken);
     await this.users.updateLastActive(user.id);
 
-    return { ...tokens, user };
+    let doctorApplicationStatus: string | undefined;
+    if (user.role === Role.DOCTOR) {
+      const profile = await this.prisma.doctorProfile.findUnique({
+        where: { userId: user.id },
+        select: { applicationStatus: true },
+      });
+      doctorApplicationStatus = profile?.applicationStatus ?? 'NOT_SUBMITTED';
+    }
+
+    return { ...tokens, user, doctorApplicationStatus };
   }
 
   async logout(userId: string) {

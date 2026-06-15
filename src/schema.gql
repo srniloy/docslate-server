@@ -61,6 +61,7 @@ type AppointmentType {
 
 type AuthResponse {
   accessToken: String!
+  doctorApplicationStatus: String
   refreshToken: String!
   user: UserType!
 }
@@ -154,6 +155,7 @@ type DoctorEarningsType {
 }
 
 type DoctorProfileType {
+  applicationStatus: String!
   availabilities: [AvailabilityType!]
   averageRating: Float!
   bio: String
@@ -194,6 +196,7 @@ type DoctorStatsType {
 }
 
 type DoctorWithUserType {
+  applicationStatus: String!
   availabilities: [AvailabilityType!]
   averageRating: Float!
   bio: String
@@ -331,6 +334,7 @@ type Mutation {
   reviewDoctorApplication(action: String!, applicationId: ID!, rejectionReason: String): ReviewResultType!
   sendMessage(input: SendMessageInput!): MessageType!
   startAppointment(id: ID!): AppointmentType!
+  submitDoctorApplication(input: CreateDoctorProfileInput!): DoctorProfileType!
   submitIntakeForm(input: SubmitIntakeFormInput!): IntakeFormResultType!
   toggleUserStatus(userId: ID!): AdminUserType!
   updateAvailability(availabilityId: ID!, input: CreateAvailabilityInput!): AvailabilityType!

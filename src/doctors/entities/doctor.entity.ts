@@ -44,6 +44,9 @@ export class DoctorProfileType {
   verifiedAt?: Date;
 
   @Field()
+  applicationStatus: string;
+
+  @Field()
   createdAt: Date;
 
   @Field()

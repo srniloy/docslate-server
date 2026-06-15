@@ -129,6 +129,16 @@ export class DoctorsResolver {
 
   @Mutation(() => DoctorProfileType)
   @UseGuards(GqlAuthGuard, RolesGuard)
+  @Roles(Role.DOCTOR)
+  async submitDoctorApplication(
+    @CurrentUser() user: any,
+    @Args('input') input: CreateDoctorProfileInput,
+  ): Promise<DoctorProfileType> {
+    return this.doctorsService.submitDoctorApplication(user.id, input);
+  }
+
+  @Mutation(() => DoctorProfileType)
+  @UseGuards(GqlAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   async verifyDoctor(
     @Args('doctorId', { type: () => ID }) doctorId: string,

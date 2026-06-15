@@ -288,6 +288,29 @@ export class DoctorsService {
     return !!appt;
   }
 
+  async submitDoctorApplication(userId: string, input: CreateDoctorProfileInput): Promise<DoctorProfileType> {
+    const profile = await this.prisma.doctorProfile.findUnique({ where: { userId } });
+    if (!profile) throw new NotFoundException('Doctor profile not found');
+    if (profile.applicationStatus !== 'NOT_SUBMITTED' && profile.applicationStatus !== 'REJECTED') {
+      throw new BadRequestException('Application already submitted');
+    }
+
+    const updated = await this.prisma.doctorProfile.update({
+      where: { userId },
+      data: {
+        specialty: input.specialty,
+        qualifications: input.qualifications,
+        consultationFee: input.consultationFee,
+        bio: input.bio,
+        location: input.location,
+        licenseNumber: input.licenseNumber,
+        yearsExperience: input.yearsExperience,
+        applicationStatus: 'PENDING',
+      },
+    });
+    return updated as DoctorProfileType;
+  }
+
   async verifyDoctor(doctorId: string): Promise<DoctorProfileType> {
     const verified = await this.prisma.doctorProfile.update({
       where: { userId: doctorId },

@@ -37,7 +37,7 @@ export class AuthResolver {
   @UseGuards(GqlThrottlerGuard)
   @Throttle({ default: { limit: 5, ttl: 60000 } })
   async login(@Args('input') input: LoginInput): Promise<AuthResponse> {
-    return this.auth.login(input) as unknown as AuthResponse;
+    return this.auth.login(input);
   }
 
   @Mutation(() => Boolean)

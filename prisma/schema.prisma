@@ -57,6 +57,13 @@ enum PaymentStatus {
   REFUNDED
 }
 
+enum ApplicationStatus {
+  NOT_SUBMITTED
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 model User {
   id           String    @id @default(uuid())
   name         String
@@ -98,22 +105,23 @@ model RefreshToken {
 }
 
 model DoctorProfile {
-  id              String    @id @default(uuid())
-  userId          String    @unique
-  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  specialty       String?
-  qualifications  String?
-  consultationFee Float?
-  bio             String?
-  location        String?
-  averageRating   Float     @default(0)
-  totalReviews    Int       @default(0)
-  licenseNumber   String?
-  yearsExperience Int?
-  isVerified      Boolean   @default(false)
-  verifiedAt      DateTime?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  id                String            @id @default(uuid())
+  userId            String            @unique
+  user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  specialty         String?
+  qualifications    String?
+  consultationFee   Float?
+  bio               String?
+  location          String?
+  averageRating     Float             @default(0)
+  totalReviews      Int               @default(0)
+  licenseNumber     String?
+  yearsExperience   Int?
+  isVerified        Boolean           @default(false)
+  verifiedAt        DateTime?
+  applicationStatus ApplicationStatus @default(NOT_SUBMITTED)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
 }
 
 model Availability {

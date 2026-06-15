@@ -11,4 +11,7 @@ export class AuthResponse {
 
   @Field(() => UserType)
   user: UserType;
+
+  @Field({ nullable: true })
+  doctorApplicationStatus?: string;
 }
