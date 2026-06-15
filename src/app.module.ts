@@ -18,6 +18,7 @@ import { TelemedicineModule } from './telemedicine/telemedicine.module';
 import { PaymentModule } from './payments/payment.module';
 import { PrescriptionsModule } from './prescriptions/prescriptions.module';
 import { PatientDocumentsModule } from './patient-documents/patient-documents.module';
+import { AdminModule } from './admin/admin.module';
 
 @Module({
   imports: [
@@ -53,6 +54,7 @@ import { PatientDocumentsModule } from './patient-documents/patient-documents.mo
     PaymentModule,
     PrescriptionsModule,
     PatientDocumentsModule,
+    AdminModule,
   ],
 })
 export class AppModule {}
