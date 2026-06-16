@@ -11,6 +11,8 @@ import { Role } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import { Redis } from 'ioredis';
 import { v4 as uuidv4 } from 'uuid';
+import * as path from 'path';
+import * as fs from 'fs/promises';
 import { EmailService } from '../notifications/email.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { REDIS_CLIENT } from '../redis/redis.module';
@@ -117,7 +119,7 @@ export class AuthService {
       doctorApplicationStatus = profile?.applicationStatus ?? 'NOT_SUBMITTED';
     }
 
-    return { ...tokens, user, doctorApplicationStatus };
+    return { ...tokens, user: { ...user, photo: user.photo ?? undefined }, doctorApplicationStatus };
   }
 
   async logout(userId: string) {
@@ -173,7 +175,25 @@ export class AuthService {
   async updateProfile(userId: string, input: UpdateProfileInput) {
     const user = await this.users.findById(userId);
     if (!user) throw new NotFoundException('User not found');
-    return this.users.updateUser(userId, { name: input.name });
+
+    let photoUrl: string | undefined;
+    if (input.photo && input.photo.startsWith('data:')) {
+      const matches = input.photo.match(/^data:image\/(\w+);base64,(.+)$/);
+      if (matches) {
+        const ext = matches[1] === 'jpeg' ? 'jpg' : matches[1];
+        const buffer = Buffer.from(matches[2], 'base64');
+        const fileName = `user-photo-${uuidv4()}.${ext}`;
+        const uploadDir = path.join(process.cwd(), 'uploads', 'users');
+        await fs.mkdir(uploadDir, { recursive: true });
+        await fs.writeFile(path.join(uploadDir, fileName), buffer);
+        photoUrl = `/uploads/users/${fileName}`;
+      }
+    }
+
+    return this.users.updateUser(userId, {
+      name: input.name,
+      ...(photoUrl ? { photo: photoUrl } : {}),
+    });
   }
 
   async changePassword(userId: string, input: ChangePasswordInput) {

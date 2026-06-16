@@ -55,6 +55,20 @@ export class DoctorsService {
     });
     if (!doctorProfile) throw new NotFoundException('Doctor profile not found');
 
+    let photoUrl: string | undefined;
+    if (input.photo && input.photo.startsWith('data:')) {
+      const matches = input.photo.match(/^data:image\/(\w+);base64,(.+)$/);
+      if (matches) {
+        const ext = matches[1] === 'jpeg' ? 'jpg' : matches[1];
+        const buffer = Buffer.from(matches[2], 'base64');
+        const fileName = `doctor-photo-${uuidv4()}.${ext}`;
+        const uploadDir = path.join(process.cwd(), 'uploads', 'doctors');
+        await fs.mkdir(uploadDir, { recursive: true });
+        await fs.writeFile(path.join(uploadDir, fileName), buffer);
+        photoUrl = `/uploads/doctors/${fileName}`;
+      }
+    }
+
     const updated = await this.prisma.doctorProfile.update({
       where: { userId },
       data: {
@@ -65,6 +79,7 @@ export class DoctorsService {
         location: input.location,
         licenseNumber: input.licenseNumber,
         yearsExperience: input.yearsExperience,
+        ...(photoUrl ? { photo: photoUrl } : {}),
       },
     });
     return updated as DoctorProfileType;

@@ -16,7 +16,7 @@ export class UsersService {
 
   updateUser(
     id: string,
-    data: Partial<Pick<User, 'name' | 'passwordHash' | 'isVerified' | 'isActive' | 'role'>>,
+    data: Partial<Pick<User, 'name' | 'passwordHash' | 'isVerified' | 'isActive' | 'role' | 'photo'>>,
   ): Promise<User> {
     return this.prisma.user.update({ where: { id }, data });
   }

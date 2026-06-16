@@ -556,6 +556,7 @@ type TokenResponse {
 
 input UpdateProfileInput {
   name: String!
+  photo: String
 }
 
 enum UrgencyLevel {
@@ -572,6 +573,7 @@ type UserType {
   isActive: Boolean!
   isVerified: Boolean!
   name: String!
+  photo: String
   role: Role!
 }
 

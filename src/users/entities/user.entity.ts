@@ -23,6 +23,9 @@ export class UserType {
   @Field()
   isActive: boolean;
 
+  @Field({ nullable: true })
+  photo?: string;
+
   @Field()
   createdAt: Date;
 }
