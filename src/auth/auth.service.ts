@@ -41,23 +41,26 @@ export class AuthService {
     if (existing) throw new ConflictException('Email already registered');
 
     const passwordHash = await bcrypt.hash(input.password, BCRYPT_ROUNDS);
+    const isDoctor = input.role === Role.DOCTOR;
     const user = await this.users.createUser({
       name: input.name,
       email: input.email,
       passwordHash,
       role: input.role ?? Role.PATIENT,
+      isVerified: isDoctor ? true : undefined,
     });
 
     // Create empty doctor profile for DOCTOR role
-    if (user.role === Role.DOCTOR) {
+    if (isDoctor) {
       await this.prisma.doctorProfile.create({
         data: { userId: user.id },
       });
+    } else {
+      // Send verification email only for non-doctor users
+      const token = uuidv4();
+      await this.redis.setex(`verify:${token}`, VERIFY_TTL, user.id);
+      await this.email.sendVerificationEmail(user.email, token);
     }
-
-    const token = uuidv4();
-    await this.redis.setex(`verify:${token}`, VERIFY_TTL, user.id);
-    await this.email.sendVerificationEmail(user.email, token);
 
     return user;
   }

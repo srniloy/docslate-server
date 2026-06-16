@@ -37,6 +37,9 @@ export class DoctorProfileType {
   @Field({ nullable: true })
   yearsExperience?: number;
 
+  @Field({ nullable: true })
+  photo?: string;
+
   @Field()
   isVerified: boolean;
 

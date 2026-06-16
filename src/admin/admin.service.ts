@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { EmailService } from '../notifications/email.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import {
   AdminUsersResponse,
@@ -15,6 +16,7 @@ import {
 export class AdminService {
   constructor(
     private prisma: PrismaService,
+    private emailService: EmailService,
     private notificationsService: NotificationsService,
   ) {}
 
@@ -108,6 +110,11 @@ export class AdminService {
       specialty: p.specialty ?? undefined,
       licenseNumber: p.licenseNumber ?? undefined,
       qualifications: p.qualifications ?? undefined,
+      consultationFee: p.consultationFee ?? undefined,
+      bio: p.bio ?? undefined,
+      location: p.location ?? undefined,
+      yearsExperience: p.yearsExperience ?? undefined,
+      photo: p.photo ?? undefined,
       status: p.applicationStatus,
       rejectionReason: undefined,
       createdAt: p.createdAt,
@@ -144,6 +151,8 @@ export class AdminService {
         body: 'Congratulations! Your doctor application has been approved. You can now use all doctor features.',
         relatedEntityId: applicationId,
       });
+
+      await this.emailService.sendDoctorApprovalEmail(profile.user.email, profile.user.name);
 
       return { id: applicationId, status: 'APPROVED' };
     }

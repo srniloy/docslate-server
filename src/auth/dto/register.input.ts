@@ -1,5 +1,5 @@
 import { Field, InputType } from '@nestjs/graphql';
-import { IsEmail, IsEnum, IsOptional, IsString, MinLength } from 'class-validator';
+import { IsEmail, IsEnum, IsNumber, IsOptional, IsString, Min, MinLength } from 'class-validator';
 import { Role } from '@prisma/client';
 
 @InputType()
@@ -20,4 +20,20 @@ export class RegisterInput {
   @IsEnum(Role)
   @IsOptional()
   role?: Role;
+
+  @Field({ nullable: true })
+  @IsString()
+  @IsOptional()
+  specialty?: string;
+
+  @Field({ nullable: true })
+  @IsString()
+  @IsOptional()
+  qualifications?: string;
+
+  @Field({ nullable: true })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  consultationFee?: number;
 }

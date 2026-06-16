@@ -26,6 +26,7 @@ export class UsersService {
     email: string;
     passwordHash: string;
     role: Role;
+    isVerified?: boolean;
   }): Promise<User> {
     return this.prisma.user.create({ data });
   }

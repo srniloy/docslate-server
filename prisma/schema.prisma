@@ -117,6 +117,7 @@ model DoctorProfile {
   totalReviews      Int               @default(0)
   licenseNumber     String?
   yearsExperience   Int?
+  photo             String?
   isVerified        Boolean           @default(false)
   verifiedAt        DateTime?
   applicationStatus ApplicationStatus @default(NOT_SUBMITTED)

@@ -1,15 +1,22 @@
 import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { CreateDoctorProfileInput } from './dto/create-doctor-profile.input';
 import { CreateAvailabilityInput, DoctorSearchFiltersInput } from './dto/availability.input';
 import { DoctorProfileType, DoctorWithUserType } from './entities/doctor.entity';
 import { AvailabilityType } from './entities/availability.entity';
 import { ReviewType } from './entities/review.entity';
-import { AppointmentStatus, DayOfWeek, RatingValue } from '@prisma/client';
+import { AppointmentStatus, DayOfWeek, RatingValue, Role } from '@prisma/client';
+import * as path from 'path';
+import * as fs from 'fs/promises';
+import { v4 as uuidv4 } from 'uuid';
 
 @Injectable()
 export class DoctorsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private notificationsService: NotificationsService,
+  ) {}
 
   async createDoctorProfile(
     userId: string,
@@ -291,8 +298,22 @@ export class DoctorsService {
   async submitDoctorApplication(userId: string, input: CreateDoctorProfileInput): Promise<DoctorProfileType> {
     const profile = await this.prisma.doctorProfile.findUnique({ where: { userId } });
     if (!profile) throw new NotFoundException('Doctor profile not found');
-    if (profile.applicationStatus !== 'NOT_SUBMITTED' && profile.applicationStatus !== 'REJECTED') {
+    if (profile.applicationStatus !== 'NOT_SUBMITTED' && profile.applicationStatus !== 'REJECTED' && profile.applicationStatus !== 'PENDING') {
       throw new BadRequestException('Application already submitted');
+    }
+
+    let photoUrl: string | undefined;
+    if (input.photo) {
+      const matches = input.photo.match(/^data:image\/(\w+);base64,(.+)$/);
+      if (matches) {
+        const ext = matches[1] === 'jpeg' ? 'jpg' : matches[1];
+        const buffer = Buffer.from(matches[2], 'base64');
+        const fileName = `doctor-photo-${uuidv4()}.${ext}`;
+        const uploadDir = path.join(process.cwd(), 'uploads', 'doctors');
+        await fs.mkdir(uploadDir, { recursive: true });
+        await fs.writeFile(path.join(uploadDir, fileName), buffer);
+        photoUrl = `/uploads/doctors/${fileName}`;
+      }
     }
 
     const updated = await this.prisma.doctorProfile.update({
@@ -306,8 +327,24 @@ export class DoctorsService {
         licenseNumber: input.licenseNumber,
         yearsExperience: input.yearsExperience,
         applicationStatus: 'PENDING',
+        ...(photoUrl ? { photo: photoUrl } : {}),
       },
     });
+
+    // Notify admins about new application
+    const admins = await this.prisma.user.findMany({
+      where: { role: Role.ADMIN },
+      select: { id: true },
+    });
+    for (const admin of admins) {
+      await this.notificationsService.createAndPublish({
+        userId: admin.id,
+        type: 'NEW_APPLICATION',
+        title: 'New Doctor Application',
+        body: `A doctor has submitted an application for review.`,
+      });
+    }
+
     return updated as DoctorProfileType;
   }
 

@@ -35,6 +35,20 @@ export class EmailService {
     await this.send(to, 'Reset your DocSlate password', `Click the link to reset your password:\n\n${link}`);
   }
 
+  async sendDoctorApprovalEmail(to: string, name: string): Promise<void> {
+    const subject = 'Doctor Application Approved — DocSlate';
+    const link = `${this.frontendUrl}/dashboard/doctor`;
+    const html = this.apptTemplate(
+      `Hi Dr. ${name},`,
+      'Congratulations! Your doctor application has been approved. You can now access all doctor features on DocSlate.',
+      [
+        { label: 'Status', value: 'Approved' },
+      ],
+      `Please <a href="${link}" style="color:#3b82f6;">log in to DocSlate</a> to start managing appointments and serving patients.`,
+    );
+    await this.sendHtml(to, subject, html);
+  }
+
   // ─── Appointment emails ───────────────────────────────────────────────────
 
   async sendAppointmentBooked(

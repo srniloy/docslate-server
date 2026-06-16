@@ -59,6 +59,21 @@ export class DoctorApplicationType {
   @Field({ nullable: true })
   qualifications?: string;
 
+  @Field({ nullable: true })
+  consultationFee?: number;
+
+  @Field({ nullable: true })
+  bio?: string;
+
+  @Field({ nullable: true })
+  location?: string;
+
+  @Field({ nullable: true })
+  yearsExperience?: number;
+
+  @Field({ nullable: true })
+  photo?: string;
+
   @Field()
   status: string;
 

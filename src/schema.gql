@@ -104,6 +104,7 @@ input CreateDoctorProfileInput {
   consultationFee: Float!
   licenseNumber: String
   location: String
+  photo: String
   qualifications: String!
   specialty: String!
   yearsExperience: Float
@@ -130,9 +131,13 @@ enum DayOfWeek {
 }
 
 type DoctorApplicationType {
+  bio: String
+  consultationFee: Float
   createdAt: DateTime!
   id: ID!
   licenseNumber: String
+  location: String
+  photo: String
   qualifications: String
   rejectionReason: String
   specialty: String
@@ -140,6 +145,7 @@ type DoctorApplicationType {
   userEmail: String!
   userId: ID!
   userName: String!
+  yearsExperience: Float
 }
 
 type DoctorApplicationsResponse {
@@ -165,6 +171,7 @@ type DoctorProfileType {
   isVerified: Boolean!
   licenseNumber: String
   location: String
+  photo: String
   qualifications: String
   reviews: [ReviewType!]
   specialty: String
@@ -209,6 +216,7 @@ type DoctorWithUserType {
   licenseNumber: String
   location: String
   name: String!
+  photo: String
   qualifications: String
   reviews: [ReviewType!]
   specialty: String
@@ -486,10 +494,13 @@ enum RatingValue {
 }
 
 input RegisterInput {
+  consultationFee: Float
   email: String!
   name: String!
   password: String!
+  qualifications: String
   role: Role = PATIENT
+  specialty: String
 }
 
 type ReviewResultType {
