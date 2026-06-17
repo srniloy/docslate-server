@@ -180,8 +180,17 @@ export class PrescriptionsService {
   }
 
   async doctorPatientPrescriptions(doctorId: string, patientId: string): Promise<PrescriptionType[]> {
-    const prescriptions = await this.prisma.prescription.findMany({
+    // Verify the doctor has an appointment with this patient
+    const hasAppointment = await this.prisma.appointment.findFirst({
       where: { doctorId, patientId },
+    });
+    if (!hasAppointment) {
+      throw new ForbiddenException('You do not have an appointment with this patient');
+    }
+
+    // Return ALL prescriptions for the patient, from any doctor
+    const prescriptions = await this.prisma.prescription.findMany({
+      where: { patientId },
       include: { doctor: { select: { name: true } }, patient: { select: { name: true } } },
       orderBy: { createdAt: 'desc' },
     });

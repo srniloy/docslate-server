@@ -127,6 +127,42 @@ export class ReviewResultType {
 }
 
 @ObjectType()
+export class RoleCount {
+  @Field()
+  role: string;
+
+  @Field(() => Int)
+  count: number;
+}
+
+@ObjectType()
+export class StatusCount {
+  @Field()
+  status: string;
+
+  @Field(() => Int)
+  count: number;
+}
+
+@ObjectType()
+export class MonthlyRevenue {
+  @Field()
+  month: string;
+
+  @Field(() => Float)
+  amount: number;
+}
+
+@ObjectType()
+export class SpecialtyCount {
+  @Field()
+  specialty: string;
+
+  @Field(() => Int)
+  count: number;
+}
+
+@ObjectType()
 export class AdminAnalyticsType {
   @Field(() => Int)
   totalAppointments: number;
@@ -142,4 +178,28 @@ export class AdminAnalyticsType {
 
   @Field(() => [MonthlyAppointmentCount])
   monthlyAppointments: MonthlyAppointmentCount[];
+
+  @Field(() => Int)
+  totalUsers: number;
+
+  @Field(() => Int)
+  pendingApplications: number;
+
+  @Field(() => Float)
+  averageRating: number;
+
+  @Field(() => [RoleCount])
+  usersByRole: RoleCount[];
+
+  @Field(() => [StatusCount])
+  appointmentsByStatus: StatusCount[];
+
+  @Field(() => [MonthlyRevenue])
+  monthlyRevenue: MonthlyRevenue[];
+
+  @Field(() => [MonthlyAppointmentCount])
+  monthlyNewUsers: MonthlyAppointmentCount[];
+
+  @Field(() => [SpecialtyCount])
+  doctorsBySpecialty: SpecialtyCount[];
 }

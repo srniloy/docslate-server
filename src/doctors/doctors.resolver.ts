@@ -104,7 +104,7 @@ export class DoctorsResolver {
   async addReview(
     @CurrentUser() user: any,
     @Args('doctorId', { type: () => ID }) doctorId: string,
-    @Args('rating') rating: RatingValue,
+    @Args('rating', { type: () => RatingValue }) rating: RatingValue,
     @Args('comment', { nullable: true }) comment?: string,
   ): Promise<ReviewType> {
     return this.doctorsService.addReview(doctorId, user.id, rating, comment);

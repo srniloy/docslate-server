@@ -247,6 +247,21 @@ export class DoctorsService {
     }
 
     await this.updateDoctorRating(doctorId);
+
+    // Notify the doctor
+    const patient = await this.prisma.user.findUnique({
+      where: { id: patientId },
+      select: { name: true },
+    });
+    const ratingLabel = { ONE: '1', TWO: '2', THREE: '3', FOUR: '4', FIVE: '5' }[rating];
+    await this.notificationsService.createAndPublish({
+      userId: doctorId,
+      type: 'NEW_REVIEW',
+      title: 'New Rating Received',
+      body: `${patient?.name ?? 'A patient'} rated you ${ratingLabel} star${ratingLabel === '1' ? '' : 's'}`,
+      relatedEntityId: doctorId,
+    });
+
     return review;
   }
 

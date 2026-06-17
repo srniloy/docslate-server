@@ -10,6 +10,10 @@ import {
   AdminAnalyticsType,
   DailyAppointmentCount,
   MonthlyAppointmentCount,
+  RoleCount,
+  StatusCount,
+  MonthlyRevenue,
+  SpecialtyCount,
 } from './dto/admin-response.type';
 
 @Injectable()
@@ -182,16 +186,49 @@ export class AdminService {
   async getAnalytics(): Promise<AdminAnalyticsType> {
     const now = new Date();
     const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+    const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 5, 1);
 
-    const [totalAppointments, activeUsers, revenueResult] = await Promise.all([
+    const [
+      totalAppointments,
+      activeUsers,
+      revenueResult,
+      totalUsers,
+      pendingApplications,
+      avgRatingResult,
+      usersByRoleRaw,
+      appointmentsByStatusRaw,
+      payments,
+      newUsers,
+      doctorsBySpecialtyRaw,
+    ] = await Promise.all([
       this.prisma.appointment.count(),
       this.prisma.user.count({ where: { isActive: true } }),
       this.prisma.payment.aggregate({
         where: { status: 'SUCCEEDED' },
         _sum: { amount: true },
       }),
+      this.prisma.user.count(),
+      this.prisma.doctorProfile.count({ where: { applicationStatus: 'PENDING' } }),
+      this.prisma.doctorProfile.aggregate({ _avg: { averageRating: true } }),
+      this.prisma.user.groupBy({ by: ['role'], _count: true }),
+      this.prisma.appointment.groupBy({ by: ['status'], _count: true }),
+      this.prisma.payment.findMany({
+        where: { status: 'SUCCEEDED', createdAt: { gte: sixMonthsAgo } },
+        select: { amount: true, createdAt: true },
+        orderBy: { createdAt: 'asc' },
+      }),
+      this.prisma.user.findMany({
+        where: { createdAt: { gte: sixMonthsAgo } },
+        select: { createdAt: true },
+        orderBy: { createdAt: 'asc' },
+      }),
+      this.prisma.doctorProfile.findMany({
+        where: { specialty: { not: null }, applicationStatus: 'APPROVED' },
+        select: { specialty: true },
+      }),
     ]);
 
+    // --- existing daily/monthly appointment aggregation ---
     const recentAppointments = await this.prisma.appointment.findMany({
       where: { createdAt: { gte: thirtyDaysAgo } },
       select: { createdAt: true },
@@ -223,12 +260,69 @@ export class AdminService {
       monthlyAppointments.push({ month: key, count: monthlyMap.get(key) ?? 0 });
     }
 
+    // --- users by role ---
+    const usersByRole: RoleCount[] = usersByRoleRaw.map((r) => ({
+      role: r.role,
+      count: r._count,
+    }));
+
+    // --- appointments by status ---
+    const appointmentsByStatus: StatusCount[] = appointmentsByStatusRaw.map((r) => ({
+      status: r.status,
+      count: r._count,
+    }));
+
+    // --- monthly revenue (last 6 months) ---
+    const revenueMonthMap = new Map<string, number>();
+    for (const p of payments) {
+      const key = `${p.createdAt.getFullYear()}-${String(p.createdAt.getMonth() + 1).padStart(2, '0')}`;
+      revenueMonthMap.set(key, (revenueMonthMap.get(key) ?? 0) + p.amount);
+    }
+    const monthlyRevenue: MonthlyRevenue[] = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      monthlyRevenue.push({ month: key, amount: revenueMonthMap.get(key) ?? 0 });
+    }
+
+    // --- monthly new users ---
+    const newUserMonthMap = new Map<string, number>();
+    for (const u of newUsers) {
+      const key = `${u.createdAt.getFullYear()}-${String(u.createdAt.getMonth() + 1).padStart(2, '0')}`;
+      newUserMonthMap.set(key, (newUserMonthMap.get(key) ?? 0) + 1);
+    }
+    const monthlyNewUsers: MonthlyAppointmentCount[] = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      monthlyNewUsers.push({ month: key, count: newUserMonthMap.get(key) ?? 0 });
+    }
+
+    // --- doctors by specialty ---
+    const specialtyMap = new Map<string, number>();
+    for (const dp of doctorsBySpecialtyRaw) {
+      const s = dp.specialty!;
+      specialtyMap.set(s, (specialtyMap.get(s) ?? 0) + 1);
+    }
+    const doctorsBySpecialty: SpecialtyCount[] = Array.from(specialtyMap.entries())
+      .map(([specialty, count]) => ({ specialty, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 10);
+
     return {
       totalAppointments,
       activeUsers,
       totalRevenue: revenueResult._sum.amount ?? 0,
       dailyAppointments,
       monthlyAppointments,
+      totalUsers,
+      pendingApplications,
+      averageRating: avgRatingResult._avg.averageRating ?? 0,
+      usersByRole,
+      appointmentsByStatus,
+      monthlyRevenue,
+      monthlyNewUsers,
+      doctorsBySpecialty,
     };
   }
 

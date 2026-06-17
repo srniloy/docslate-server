@@ -35,8 +35,14 @@ export class RemindersService {
   ): Promise<void> {
     const minDate = new Date(targetMs - toleranceMs);
     const maxDate = new Date(targetMs + toleranceMs);
-    const minDateStr = minDate.toISOString().split('T')[0];
-    const maxDateStr = maxDate.toISOString().split('T')[0];
+    const minYear = minDate.getFullYear();
+    const minMonth = String(minDate.getMonth() + 1).padStart(2, '0');
+    const minDay = String(minDate.getDate()).padStart(2, '0');
+    const minDateStr = `${minYear}-${minMonth}-${minDay}`;
+    const maxYear = maxDate.getFullYear();
+    const maxMonth = String(maxDate.getMonth() + 1).padStart(2, '0');
+    const maxDay = String(maxDate.getDate()).padStart(2, '0');
+    const maxDateStr = `${maxYear}-${maxMonth}-${maxDay}`;
 
     const appointments = await this.prisma.appointment.findMany({
       where: {

@@ -4,10 +4,18 @@
 
 type AdminAnalyticsType {
   activeUsers: Int!
+  appointmentsByStatus: [StatusCount!]!
+  averageRating: Float!
   dailyAppointments: [DailyAppointmentCount!]!
+  doctorsBySpecialty: [SpecialtyCount!]!
   monthlyAppointments: [MonthlyAppointmentCount!]!
+  monthlyNewUsers: [MonthlyAppointmentCount!]!
+  monthlyRevenue: [MonthlyRevenue!]!
+  pendingApplications: Int!
   totalAppointments: Int!
   totalRevenue: Float!
+  totalUsers: Int!
+  usersByRole: [RoleCount!]!
 }
 
 type AdminUserType {
@@ -310,10 +318,15 @@ type MonthlyAppointmentCount {
   month: String!
 }
 
+type MonthlyRevenue {
+  amount: Float!
+  month: String!
+}
+
 type Mutation {
   acceptAppointment(id: ID!): AppointmentType!
   addAvailability(input: CreateAvailabilityInput!): AvailabilityType!
-  addReview(comment: String, doctorId: ID!, rating: String!): ReviewType!
+  addReview(comment: String, doctorId: ID!, rating: RatingValue!): ReviewType!
   bookAppointment(input: BookAppointmentInput!): AppointmentType!
   broadcastNotification(message: String!, priority: String, title: String!): Boolean!
   cancelAppointment(id: ID!): AppointmentType!
@@ -526,11 +539,26 @@ enum Role {
   PATIENT
 }
 
+type RoleCount {
+  count: Int!
+  role: String!
+}
+
 input SendMessageInput {
   appointmentId: ID!
   attachmentUrl: String
   content: String!
   receiverId: ID!
+}
+
+type SpecialtyCount {
+  count: Int!
+  specialty: String!
+}
+
+type StatusCount {
+  count: Int!
+  status: String!
 }
 
 input SubmitIntakeFormInput {

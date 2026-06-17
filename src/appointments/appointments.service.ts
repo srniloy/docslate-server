@@ -396,16 +396,25 @@ export class AppointmentsService {
 
   async doctorStats(doctorId: string): Promise<DoctorStatsType> {
     const today = new Date();
-    const todayStr = today.toISOString().split('T')[0];
+    const todayYear = today.getFullYear();
+    const todayMonth = String(today.getMonth() + 1).padStart(2, '0');
+    const todayDay = String(today.getDate()).padStart(2, '0');
+    const todayStr = `${todayYear}-${todayMonth}-${todayDay}`;
 
     const dayOfWeek = today.getDay();
     const daysToMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
     const weekStart = new Date(today);
     weekStart.setDate(today.getDate() - daysToMonday);
-    const weekStartStr = weekStart.toISOString().split('T')[0];
+    const wsYear = weekStart.getFullYear();
+    const wsMonth = String(weekStart.getMonth() + 1).padStart(2, '0');
+    const wsDay = String(weekStart.getDate()).padStart(2, '0');
+    const weekStartStr = `${wsYear}-${wsMonth}-${wsDay}`;
     const weekEnd = new Date(weekStart);
     weekEnd.setDate(weekStart.getDate() + 6);
-    const weekEndStr = weekEnd.toISOString().split('T')[0];
+    const weYear = weekEnd.getFullYear();
+    const weMonth = String(weekEnd.getMonth() + 1).padStart(2, '0');
+    const weDay = String(weekEnd.getDate()).padStart(2, '0');
+    const weekEndStr = `${weYear}-${weMonth}-${weDay}`;
 
     const [grouped, todayCount, thisWeekCount, uniquePatients] = await Promise.all([
       this.prisma.appointment.groupBy({

@@ -1,6 +1,7 @@
 import { Injectable, ForbiddenException, NotFoundException, Logger } from '@nestjs/common';
 import * as crypto from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { SendMessageInput } from './dto/send-message.input';
 import { MessageType, MessageThreadType } from './entities/message.entity';
 import { AppointmentStatus } from '@prisma/client';
@@ -36,7 +37,10 @@ function decrypt(encrypted: string): string {
 export class MessagesService {
   private readonly logger = new Logger(MessagesService.name);
 
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private notificationsService: NotificationsService,
+  ) {}
 
   // ─── Guards ────────────────────────────────────────────────────────────────
 
@@ -207,14 +211,12 @@ export class MessagesService {
     });
 
     // Create notification for receiver
-    void this.prisma.notification.create({
-      data: {
-        userId: input.receiverId,
-        type: 'NEW_MESSAGE',
-        title: 'New Message',
-        body: `${message.sender.name} sent you a message`,
-        relatedEntityId: input.appointmentId,
-      },
+    await this.notificationsService.createAndPublish({
+      userId: input.receiverId,
+      type: 'NEW_MESSAGE',
+      title: 'New Message',
+      body: `${message.sender.name} sent you a message`,
+      relatedEntityId: input.appointmentId,
     });
 
     await this.audit(userId, 'SEND_MESSAGE', message.id);

@@ -145,10 +145,16 @@ export class TelemedicineService {
     const nowMs = now.getTime();
     const fiveMinLater = nowMs + 5 * 60 * 1000;
 
-    const todayStr = now.toISOString().split('T')[0];
+    const todayYear = now.getFullYear();
+    const todayMonth = String(now.getMonth() + 1).padStart(2, '0');
+    const todayDay = String(now.getDate()).padStart(2, '0');
+    const todayStr = `${todayYear}-${todayMonth}-${todayDay}`;
     const tomorrow = new Date(now);
     tomorrow.setDate(tomorrow.getDate() + 1);
-    const tomorrowStr = tomorrow.toISOString().split('T')[0];
+    const tmwYear = tomorrow.getFullYear();
+    const tmwMonth = String(tomorrow.getMonth() + 1).padStart(2, '0');
+    const tmwDay = String(tomorrow.getDate()).padStart(2, '0');
+    const tomorrowStr = `${tmwYear}-${tmwMonth}-${tmwDay}`;
 
     const appointments = await this.prisma.appointment.findMany({
       where: {
