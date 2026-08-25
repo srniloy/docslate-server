@@ -19,6 +19,7 @@ jobs:
           docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/docslate-server:latest .
           docker push ${{ secrets.DOCKERHUB_USERNAME }}/docslate-server:latest
 
+
       - name: Deploy to EC2 over SSH
         uses: appleboy/ssh-action@v1
         with:
