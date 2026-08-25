@@ -18,4 +18,4 @@ COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma
 COPY prisma ./prisma
 EXPOSE 5003
-CMD ["node", "dist/main"]
+CMD ["node", "dist/src/main"]
