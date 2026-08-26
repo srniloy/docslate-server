@@ -1,6 +1,9 @@
 # ---- Builder ----
 FROM node:24-alpine AS builder
 WORKDIR /app
+# Placeholder so `prisma generate` can validate the schema at build time.
+# The real DATABASE_URL is supplied at runtime via env_file and overrides this.
+ENV DATABASE_URL="postgresql://placeholder:placeholder@localhost:5432/placeholder"
 COPY package*.json ./
 RUN npm ci
 COPY . .
